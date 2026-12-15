@@ -23,7 +23,13 @@ Requires Go 1.26.11 or newer. Development and CI use Go 1.26.11.
 ### Package
 
 ```bash
-go get github.com/thalesfsp/httpclient/v2
+go get github.com/thalesfsp/httpclient/v3
+```
+
+For optional Elastic APM log correlation, also add the nested module and call `apm.Enable()` at startup:
+
+```bash
+go get github.com/thalesfsp/httpclient/apm/v3
 ```
 
 ## Usage
@@ -37,7 +43,7 @@ name retain their existing `httpclient.<name>.<status>.counter` metrics. Use
 
 ## Error Handling
 
-The library uses the [customerror](http://github.com/thalesfsp/customerror) package for rich error context. Errors include:
+The library uses the [customerror](http://github.com/thalesfsp/customerror/v2) package for rich error context. Errors include:
 
 - Request URL
 - Response status code

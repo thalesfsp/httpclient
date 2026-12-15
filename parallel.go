@@ -79,6 +79,15 @@ func (c *Client) parallelGet(
 		finished atomic.Bool
 	)
 
+	loopOpts := []concurrentloop.Func{
+		concurrentloop.WithRedactItemInError(true),
+		concurrentloop.WithWaitOnCancel(true),
+	}
+
+	if failFast {
+		loopOpts = append(loopOpts, concurrentloop.WithFailFast(true))
+	}
+
 	responses, errs := concurrentloop.Map(
 		runCtx,
 		indices,
@@ -105,6 +114,7 @@ func (c *Client) parallelGet(
 
 			return resp, nil
 		},
+		loopOpts...,
 	)
 
 	finished.Store(true)

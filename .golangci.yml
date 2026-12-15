@@ -31,6 +31,8 @@ linters:
     funlen:
       lines: 300
       statements: 70
+    gomoddirectives:
+      replace-local: true
     wsl:
       allow-separated-leading-comment: true
   exclusions:

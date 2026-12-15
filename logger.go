@@ -3,7 +3,7 @@ package httpclient
 import (
 	"fmt"
 
-	"github.com/thalesfsp/httpclient/v2/internal/shared"
+	"github.com/thalesfsp/httpclient/v3/internal/shared"
 	"github.com/thalesfsp/sypl/v2"
 	"github.com/thalesfsp/sypl/v2/level"
 )

@@ -9,9 +9,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/thalesfsp/customerror"
-	"github.com/thalesfsp/httpclient/v2/internal/logging"
-	"github.com/thalesfsp/httpclient/v2/internal/shared"
+	"github.com/thalesfsp/customerror/v2"
+	"github.com/thalesfsp/httpclient/v3/internal/logging"
+	"github.com/thalesfsp/httpclient/v3/internal/shared"
 )
 
 //////

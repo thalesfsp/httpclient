@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/thalesfsp/httpclient/v2/internal/shared"
+	"github.com/thalesfsp/httpclient/v3/internal/shared"
 )
 
 func TestClient_Post(t *testing.T) {

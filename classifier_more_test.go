@@ -7,7 +7,7 @@ import (
 
 	"github.com/eapache/go-resiliency/retrier"
 	"github.com/stretchr/testify/assert"
-	"github.com/thalesfsp/customerror"
+	"github.com/thalesfsp/customerror/v2"
 )
 
 // TestClassify_WithClientCounters verifies the classifier updates the client's

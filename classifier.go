@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/eapache/go-resiliency/retrier"
-	"github.com/thalesfsp/customerror"
+	"github.com/thalesfsp/customerror/v2"
 )
 
 // CustomClassifier classifies errors based on - in order:

@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/thalesfsp/customerror"
-	"github.com/thalesfsp/httpclient/v2/internal/shared"
+	"github.com/thalesfsp/customerror/v2"
+	"github.com/thalesfsp/httpclient/v3/internal/shared"
 )
 
 func TestClient_Get(t *testing.T) {

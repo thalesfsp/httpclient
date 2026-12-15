@@ -13,7 +13,7 @@ import (
 	"unicode"
 
 	"github.com/google/uuid"
-	"github.com/thalesfsp/customerror"
+	"github.com/thalesfsp/customerror/v2"
 )
 
 // GenerateUUID generates a RFC4122 UUID and DCE 1.1: Authentication and

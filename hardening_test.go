@@ -13,8 +13,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/thalesfsp/httpclient/v2/internal/logging"
-	"github.com/thalesfsp/httpclient/v2/tracing"
+	"github.com/thalesfsp/httpclient/v3/internal/logging"
+	"github.com/thalesfsp/httpclient/v3/tracing"
 	"github.com/thalesfsp/sypl/v2"
 	"github.com/thalesfsp/sypl/v2/fields"
 	"github.com/thalesfsp/sypl/v2/level"

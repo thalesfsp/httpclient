@@ -10,13 +10,12 @@ import (
 	"os"
 	"sync"
 
-	"github.com/thalesfsp/httpclient/v2/internal/shared"
-	"github.com/thalesfsp/httpclient/v2/tracing"
+	"github.com/thalesfsp/httpclient/v3/internal/shared"
+	"github.com/thalesfsp/httpclient/v3/tracing"
 	"github.com/thalesfsp/sypl/v2"
 	"github.com/thalesfsp/sypl/v2/fields"
 	"github.com/thalesfsp/sypl/v2/level"
 	"github.com/thalesfsp/sypl/v2/processor"
-	"go.elastic.co/apm"
 )
 
 //////
@@ -38,33 +37,14 @@ type Logger struct {
 // Exported functionalities.
 //////
 
-// ToAPM adds the required APM fields enabling log correlation.
-//
-// When a tracer is installed via tracing.Set, it supplies the correlation fields
-// instead of reading Elastic APM from the context. Otherwise, it preserves the
-// legacy Elastic APM extraction.
+// ToAPM adds log-correlation fields from the installed tracing.Tracer to f.
+// With the default no-op tracer it adds no APM fields and links no APM tracer.
 func ToAPM(ctx context.Context, f fields.Fields) fields.Fields {
 	if f == nil {
 		f = fields.Fields{}
 	}
 
-	if tracing.IsInstalled() {
-		maps.Copy(f, tracing.Get().LogFields(ctx))
-
-		return f
-	}
-
-	tx := apm.TransactionFromContext(ctx)
-	if tx != nil {
-		traceContext := tx.TraceContext()
-
-		f["trace.id"] = traceContext.Trace.String()
-		f["transaction.id"] = traceContext.Span.String()
-
-		if span := apm.SpanFromContext(ctx); span != nil {
-			f["span.id"] = span.TraceContext().Span.String()
-		}
-	}
+	maps.Copy(f, tracing.Get().LogFields(ctx))
 
 	return f
 }

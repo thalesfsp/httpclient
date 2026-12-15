@@ -41,7 +41,7 @@
 //
 // Package installation:
 //
-//	go get github.com/thalesfsp/httpclient/v2
+//	go get github.com/thalesfsp/httpclient/v3
 //
 // # Usage
 //
@@ -49,7 +49,7 @@
 //
 // # Error Handling
 //
-// The library uses the customerror package (github.com/thalesfsp/customerror) for
+// The library uses the customerror package (github.com/thalesfsp/customerror/v2) for
 // rich error context. Errors include:
 //
 //   - Request URL

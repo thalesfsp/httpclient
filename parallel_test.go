@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/thalesfsp/httpclient/v2/internal/shared"
+	"github.com/thalesfsp/httpclient/v3/internal/shared"
 )
 
 //nolint:bodyclose,intrange

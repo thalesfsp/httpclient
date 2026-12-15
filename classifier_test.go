@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/eapache/go-resiliency/retrier"
-	"github.com/thalesfsp/customerror"
+	"github.com/thalesfsp/customerror/v2"
 )
 
 func TestHTTPStatusCodeClassifier_Classify(t *testing.T) {

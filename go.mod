@@ -6,10 +6,10 @@ require (
 	github.com/eapache/go-resiliency v1.7.0
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.12.1
-	github.com/thalesfsp/concurrentloop v1.5.0
+	github.com/thalesfsp/concurrentloop v1.5.1
 	github.com/thalesfsp/customerror v1.2.9
 	github.com/thalesfsp/status v1.0.22
-	github.com/thalesfsp/sypl/v2 v2.0.0
+	github.com/thalesfsp/sypl/v2 v2.1.0
 	github.com/thalesfsp/validation v0.0.3
 	go.elastic.co/apm v1.15.0
 )

@@ -248,6 +248,13 @@ func (c *Client) request(ctx context.Context, method string, url string, o ...Fu
 		return nil, customerror.NewRequiredError("method and url are required")
 	}
 
+	// Fail fast before running request options or allocating request state.
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, customerror.NewFailedToError("request", customerror.WithError(err))
+		}
+	}
+
 	// Initialize options with default values.
 	options := &Options{
 		Headers:     make(map[string]string), // Per-request headers.
@@ -308,7 +315,7 @@ func (c *Client) request(ctx context.Context, method string, url string, o ...Fu
 	)
 
 	// Execute the request with retry logic (resp is the named return value).
-	if err := r.Run(func() error {
+	if err := r.RunCtx(ctx, func(_ context.Context) error {
 		// The response body is closed by HandleHTTPResponseError on failure, and
 		// otherwise flows out via resp (closed by handleResponseBody or the
 		// caller); bodyclose cannot track that across doAttempt.
@@ -354,36 +361,54 @@ func (c *Client) setQueryParams(req *http.Request, queryParams map[string]string
 
 	// Process default query parameters if any are defined.
 	if len(c.QueryParams) > 0 {
-		loggingOpts := []sypl.OptionFunc{sypl.WithTags("default query params")}
+		logTrace := c.traceEnabled()
+
+		var loggingOpts []sypl.OptionFunc
+		if logTrace {
+			loggingOpts = []sypl.OptionFunc{sypl.WithTags("default query params")}
+		}
 
 		// Add each query parameter to the request, and logging options.
 		for k, v := range c.QueryParams {
 			// Add query parameter to the request.
 			q.Add(k, v)
 
-			// Add to logging fields.
-			loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			if logTrace {
+				// Add to logging fields.
+				loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			}
 		}
 
-		// Log the default query parameters being set.
-		c.GetLogger().PrintlnWithOptions(level.Trace, "default query params", loggingOpts...)
+		if logTrace {
+			// Log the default query parameters being set.
+			c.GetLogger().PrintlnWithOptions(level.Trace, "default query params", loggingOpts...)
+		}
 	}
 
 	// Process per-request query parameters if any are defined.
 	if len(queryParams) > 0 {
-		loggingOpts := []sypl.OptionFunc{sypl.WithTags("per-request query params")}
+		logTrace := c.traceEnabled()
+
+		var loggingOpts []sypl.OptionFunc
+		if logTrace {
+			loggingOpts = []sypl.OptionFunc{sypl.WithTags("per-request query params")}
+		}
 
 		// Add each query parameter to the request, and logging options.
 		for k, v := range queryParams {
 			// Add query parameter to the request.
 			q.Add(k, v)
 
-			// Add to logging fields.
-			loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			if logTrace {
+				// Add to logging fields.
+				loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			}
 		}
 
-		// Log the per-request query parameters being set.
-		c.GetLogger().PrintlnWithOptions(level.Trace, "per-request query params", loggingOpts...)
+		if logTrace {
+			// Log the per-request query parameters being set.
+			c.GetLogger().PrintlnWithOptions(level.Trace, "per-request query params", loggingOpts...)
+		}
 	}
 
 	// Encode if there are any query parameters.
@@ -401,36 +426,54 @@ func (c *Client) setHeaders(req *http.Request, headers map[string]string) {
 
 	// Process default headers if any are defined.
 	if len(c.Headers) > 0 {
-		loggingOpts := []sypl.OptionFunc{sypl.WithTags("default headers")}
+		logTrace := c.traceEnabled()
+
+		var loggingOpts []sypl.OptionFunc
+		if logTrace {
+			loggingOpts = []sypl.OptionFunc{sypl.WithTags("default headers")}
+		}
 
 		// Add each header to the request and logging options.
 		for k, v := range c.Headers {
 			// Add header to the request.
 			req.Header.Set(k, v)
 
-			// Add to logging fields.
-			loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			if logTrace {
+				// Add to logging fields.
+				loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			}
 		}
 
-		// Log the default headers being set.
-		c.GetLogger().PrintlnWithOptions(level.Trace, "default headers", loggingOpts...)
+		if logTrace {
+			// Log the default headers being set.
+			c.GetLogger().PrintlnWithOptions(level.Trace, "default headers", loggingOpts...)
+		}
 	}
 
 	// Process per-request headers if any are defined.
 	if len(headers) > 0 {
-		loggingOpts := []sypl.OptionFunc{sypl.WithTags("per-request headers")}
+		logTrace := c.traceEnabled()
+
+		var loggingOpts []sypl.OptionFunc
+		if logTrace {
+			loggingOpts = []sypl.OptionFunc{sypl.WithTags("per-request headers")}
+		}
 
 		// Add each header to the request and logging options.
 		for k, v := range headers {
 			// Add header to the request.
 			req.Header.Set(k, v)
 
-			// Add to logging fields.
-			loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			if logTrace {
+				// Add to logging fields.
+				loggingOpts = append(loggingOpts, sypl.WithField(k, v))
+			}
 		}
 
-		// Log the per-request headers being set.
-		c.GetLogger().PrintlnWithOptions(level.Trace, "per-request headers", loggingOpts...)
+		if logTrace {
+			// Log the per-request headers being set.
+			c.GetLogger().PrintlnWithOptions(level.Trace, "per-request headers", loggingOpts...)
+		}
 	}
 }
 
@@ -445,38 +488,56 @@ func (c *Client) setCustomRetryableRegexes(customRetryableRegexes ...*regexp.Reg
 	// shared client field during a request is a data race under concurrent use;
 	// ranging over a nil slice below is already a safe no-op.
 
-	// Process default headers if any are defined.
+	// Process default custom retryable regexes if any are defined.
 	if len(c.CustomRetrierRegexes) > 0 {
-		loggingOpts := []sypl.OptionFunc{sypl.WithTags("default custom retryable regexes")}
+		logTrace := c.traceEnabled()
 
-		// Add each header to the request and logging options.
+		var loggingOpts []sypl.OptionFunc
+		if logTrace {
+			loggingOpts = []sypl.OptionFunc{sypl.WithTags("default custom retryable regexes")}
+		}
+
+		// Add each regex to the accumulator and logging options.
 		for i, v := range c.CustomRetrierRegexes {
 			// Append to accumulator.
 			accumulator = append(accumulator, v)
 
-			// Add to logging fields.
-			loggingOpts = append(loggingOpts, sypl.WithField(fmt.Sprintf("default custom retryable regex - %d", i), v))
+			if logTrace {
+				// Add to logging fields.
+				loggingOpts = append(loggingOpts, sypl.WithField(fmt.Sprintf("default custom retryable regex - %d", i), v))
+			}
 		}
 
-		// Log the default headers being set.
-		c.GetLogger().PrintlnWithOptions(level.Trace, "default custom retryable regexes", loggingOpts...)
+		if logTrace {
+			// Log the default custom retryable regexes being set.
+			c.GetLogger().PrintlnWithOptions(level.Trace, "default custom retryable regexes", loggingOpts...)
+		}
 	}
 
-	// Process per-request headers if any are defined.
+	// Process per-request custom retryable regexes if any are defined.
 	if len(customRetryableRegexes) > 0 {
-		loggingOpts := []sypl.OptionFunc{sypl.WithTags("per-request custom retryable regexes")}
+		logTrace := c.traceEnabled()
 
-		// Add each header to the request and logging options.
+		var loggingOpts []sypl.OptionFunc
+		if logTrace {
+			loggingOpts = []sypl.OptionFunc{sypl.WithTags("per-request custom retryable regexes")}
+		}
+
+		// Add each regex to the accumulator and logging options.
 		for i, v := range customRetryableRegexes {
 			// Append to accumulator.
 			accumulator = append(accumulator, v)
 
-			// Add to logging fields.
-			loggingOpts = append(loggingOpts, sypl.WithField(fmt.Sprintf("per-request custom retryable regex - %d", i), v))
+			if logTrace {
+				// Add to logging fields.
+				loggingOpts = append(loggingOpts, sypl.WithField(fmt.Sprintf("per-request custom retryable regex - %d", i), v))
+			}
 		}
 
-		// Log the per-request headers being set.
-		c.GetLogger().PrintlnWithOptions(level.Trace, "per-request custom retryable regexes", loggingOpts...)
+		if logTrace {
+			// Log the per-request custom retryable regexes being set.
+			c.GetLogger().PrintlnWithOptions(level.Trace, "per-request custom retryable regexes", loggingOpts...)
+		}
 	}
 
 	return accumulator
@@ -636,9 +697,9 @@ func newClient(
 			Timeout: timeout, // Set the timeout for HTTP requests.
 		},
 
-		counterFailed:  metrics.NewInt(fmt.Sprintf("%s.%s.%s", metricPrefix, status.Failed, DefaultMetricCounterLabel)),
-		counterRetried: metrics.NewInt(fmt.Sprintf("%s.%s.%s", metricPrefix, status.Retried, DefaultMetricCounterLabel)),
-		counterSuccess: metrics.NewInt(fmt.Sprintf("%s.%s.%s", metricPrefix, status.Succeeded, DefaultMetricCounterLabel)),
+		counterFailed:  new(expvar.Int),
+		counterRetried: new(expvar.Int),
+		counterSuccess: new(expvar.Int),
 
 		Logger: logger,
 
@@ -668,12 +729,18 @@ func newClient(
 		return nil, err // Return error if validation fails.
 	}
 
+	client.counterFailed = metrics.NewInt(fmt.Sprintf("%s.%s.%s", metricPrefix, status.Failed, DefaultMetricCounterLabel))
+	client.counterRetried = metrics.NewInt(fmt.Sprintf("%s.%s.%s", metricPrefix, status.Retried, DefaultMetricCounterLabel))
+	client.counterSuccess = metrics.NewInt(fmt.Sprintf("%s.%s.%s", metricPrefix, status.Succeeded, DefaultMetricCounterLabel))
+
 	// Log the creation of the client.
-	client.GetLogger().PrintlnWithOptions(
-		level.Trace,
-		fmt.Sprintf("%+v %s %s", client.GetName(), shared.PackageName, status.Created),
-		sypl.WithTags(shared.PackageName, status.Initialized.String(), client.GetName()),
-	)
+	if client.traceEnabled() {
+		client.GetLogger().PrintlnWithOptions(
+			level.Trace,
+			fmt.Sprintf("%+v %s %s", client.GetName(), shared.PackageName, status.Created),
+			sypl.WithTags(shared.PackageName, status.Initialized.String(), client.GetName()),
+		)
+	}
 
 	return client, nil // Return the initialized client.
 }

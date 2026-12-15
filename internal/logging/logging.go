@@ -6,9 +6,12 @@ package logging
 
 import (
 	"context"
+	"maps"
+	"os"
 	"sync"
 
 	"github.com/thalesfsp/httpclient/v2/internal/shared"
+	"github.com/thalesfsp/httpclient/v2/tracing"
 	"github.com/thalesfsp/sypl/v2"
 	"github.com/thalesfsp/sypl/v2/fields"
 	"github.com/thalesfsp/sypl/v2/level"
@@ -37,10 +40,18 @@ type Logger struct {
 
 // ToAPM adds the required APM fields enabling log correlation.
 //
-// NOTE: It expects the `apm.Transaction` to be in the context.
+// When a tracer is installed via tracing.Set, it supplies the correlation fields
+// instead of reading Elastic APM from the context. Otherwise, it preserves the
+// legacy Elastic APM extraction.
 func ToAPM(ctx context.Context, f fields.Fields) fields.Fields {
 	if f == nil {
 		f = fields.Fields{}
+	}
+
+	if tracing.IsInstalled() {
+		maps.Copy(f, tracing.Get().LogFields(ctx))
+
+		return f
 	}
 
 	tx := apm.TransactionFromContext(ctx)
@@ -58,6 +69,22 @@ func ToAPM(ctx context.Context, f fields.Fields) fields.Fields {
 	return f
 }
 
+// DebugEnabled reports whether the shared logger may emit debug-level or higher
+// messages, allowing callers to skip expensive formatting when disabled.
+func DebugEnabled() bool {
+	if os.Getenv("SYPL_LEVEL") != "" || os.Getenv("SYPL_FILTER") != "" {
+		return true
+	}
+
+	for _, lvl := range Get().GetMaxLevel() {
+		if lvl >= level.Debug {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Get returns a setup logger, or set it up. Default level is `ERROR`.
 //
 // All messages will be directed to StdOut unless in case of ERROR level, which
@@ -68,15 +95,18 @@ func Get() *Logger {
 	once.Do(func() {
 		// Setup logger with default sane values. Default outputs: stdout, and
 		// stderr.
-		l := sypl.NewDefault(shared.PackageName, level.Error)
+		l := sypl.NewDefault(shared.PackageName, level.Error).SetFastGate(true)
 
 		//////
 		// Default outputs' processors.
 		//////
 
-		// Add the lower case processor to all outputs.
+		// Add secret redaction and the lowercase processor to all outputs.
 		for _, o := range l.GetOutputs() {
-			o.AddProcessors(processor.ChangeFirstCharCase(processor.Lowercase))
+			o.AddProcessors(
+				processor.Redact(),
+				processor.ChangeFirstCharCase(processor.Lowercase),
+			)
 		}
 
 		//////

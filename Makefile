@@ -29,6 +29,9 @@ lint:
 	@go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2 run \
 	--allow-serial-runners --timeout 10m -v -c .golangci.yml && echo "Lint OK"
 
+graphify:
+	@graphify extract . --code-only && graphify cluster-only . --no-label && echo "Graphify OK"
+
 test:
 	@ENVIRONMENT="testing" SYPL_LEVEL="debug" go test -timeout 60s -short -v -race -cover \
 	-coverprofile=coverage.out ./... && echo "Test OK"
@@ -36,5 +39,6 @@ test:
 .PHONY: ci \
 	coverage \
 	doc \
+	graphify \
 	lint \
 	test

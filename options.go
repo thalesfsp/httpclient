@@ -134,7 +134,9 @@ func WithReqBody(body interface{}) Func {
 
 		switch b := body.(type) {
 		case string:
-			logging.Get().Debuglnf("request body: %s", b)
+			if logging.DebugEnabled() {
+				logging.Get().Debuglnf("request body: %s", b)
+			}
 
 			bodyReader = strings.NewReader(b)
 		case io.Reader:
@@ -147,13 +149,19 @@ func WithReqBody(body interface{}) Func {
 				)
 			}
 
-			logging.Get().Debuglnf("request body: %s", string(data))
+			if logging.DebugEnabled() {
+				logging.Get().Debuglnf("request body: %s", string(data))
+			}
 
 			bodyReader = bytes.NewReader(data)
 		case url.Values:
-			logging.Get().Debuglnf("request body: %s", b.Encode())
+			encoded := b.Encode()
 
-			bodyReader = strings.NewReader(b.Encode())
+			if logging.DebugEnabled() {
+				logging.Get().Debuglnf("request body: %s", encoded)
+			}
+
+			bodyReader = strings.NewReader(encoded)
 
 			// Initialize o.Headers if needed.
 			if o.Headers == nil {
@@ -168,7 +176,9 @@ func WithReqBody(body interface{}) Func {
 				)
 			}
 
-			logging.Get().Debuglnf("request body: %s", string(bodyBytes))
+			if logging.DebugEnabled() {
+				logging.Get().Debuglnf("request body: %s", string(bodyBytes))
+			}
 
 			bodyReader = bytes.NewReader(bodyBytes)
 		}
